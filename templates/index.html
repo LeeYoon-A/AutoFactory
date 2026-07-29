@@ -67,6 +67,7 @@
                         <th>부서</th>
                         <th>사용자</th>
                         <th>상태</th>
+                        <th>관리</th>
                     </tr>
                 </thead>
 
@@ -96,11 +97,26 @@
                                     {{ asset.status }}
                                 </span>
                             </td>
+
+                            <td>
+                                <form
+                                    method="post"
+                                    action="{{ url_for('delete_asset', asset_id=asset.id) }}"
+                                    onsubmit="return confirm('이 자산을 정말 삭제하시겠습니까?');"
+                                >
+                                    <button
+                                        class="delete-button"
+                                        type="submit"
+                                    >
+                                        삭제
+                                    </button>
+                                </form>
+                            </td>
                         </tr>
                         {% endfor %}
                     {% else %}
                         <tr>
-                            <td colspan="5" class="empty">
+                            <td colspan="6" class="empty">
                                 등록된 자산이 없습니다.
                             </td>
                         </tr>

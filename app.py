@@ -151,6 +151,26 @@ def create_asset():
         departments=departments,
     )
 
+@app.route("/assets/<int:asset_id>/delete", methods=["POST"])
+def delete_asset(asset_id):
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                DELETE FROM assets
+                WHERE id = %s
+                """,
+                (asset_id,),
+            )
+
+        connection.commit()
+
+    finally:
+        connection.close()
+
+    return redirect(url_for("home"))
 
 if __name__ == "__main__":
     app.run(debug=True)

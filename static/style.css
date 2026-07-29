@@ -247,3 +247,17 @@ td small {
         flex-direction: column;
     }
 }
+
+.delete-button {
+    padding: 7px 11px;
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+    background: #fff1f2;
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.delete-button:hover {
+    background: #fee2e2;
+}
