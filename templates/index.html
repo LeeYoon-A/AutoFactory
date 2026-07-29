@@ -3,12 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>AutoFactory IT Management</title>
+
     <link
         rel="stylesheet"
         href="{{ url_for('static', filename='style.css') }}"
     >
 </head>
+
 <body>
     <header class="topbar">
         <h1>AutoFactory</h1>
@@ -17,6 +20,7 @@
 
     <main class="container">
         <h2>전산관리 대시보드</h2>
+
         <p class="description">
             자동차부품 제조기업의 IT 자산과 장애 현황을 관리합니다.
         </p>
@@ -24,29 +28,35 @@
         <section class="card-area">
             <div class="card">
                 <span>전체 자산</span>
-                <strong>0</strong>
+                <strong>{{ total_assets }}</strong>
             </div>
 
             <div class="card">
                 <span>사용 중</span>
-                <strong>0</strong>
+                <strong>{{ in_use_assets }}</strong>
             </div>
 
             <div class="card">
                 <span>수리 중</span>
-                <strong>0</strong>
+                <strong>{{ repairing_assets }}</strong>
             </div>
 
             <div class="card">
                 <span>장애 접수</span>
-                <strong>0</strong>
+                <strong>{{ issue_count }}</strong>
             </div>
         </section>
 
         <section class="panel">
             <div class="panel-header">
                 <h3>최근 IT 자산</h3>
-                <button type="button">자산 등록</button>
+
+                <a
+                    class="button-link"
+                    href="{{ url_for('create_asset') }}"
+                >
+                    자산 등록
+                </a>
             </div>
 
             <table>
@@ -59,12 +69,42 @@
                         <th>상태</th>
                     </tr>
                 </thead>
+
                 <tbody>
-                    <tr>
-                        <td colspan="5" class="empty">
-                            등록된 자산이 없습니다.
-                        </td>
-                    </tr>
+                    {% if assets %}
+                        {% for asset in assets %}
+                        <tr>
+                            <td>{{ asset.asset_code }}</td>
+
+                            <td>
+                                {{ asset.asset_type }}
+                                <small>
+                                    {{ asset.asset_name }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {{ asset.department_name or '-' }}
+                            </td>
+
+                            <td>
+                                {{ asset.user_name or '-' }}
+                            </td>
+
+                            <td>
+                                <span class="status-badge">
+                                    {{ asset.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="empty">
+                                등록된 자산이 없습니다.
+                            </td>
+                        </tr>
+                    {% endif %}
                 </tbody>
             </table>
         </section>

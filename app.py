@@ -1,11 +1,155 @@
-from flask import Flask, render_template
+import os
+
+import pymysql
+from dotenv import load_dotenv
+from flask import Flask, redirect, render_template, request, url_for
+
+load_dotenv()
 
 app = Flask(__name__)
 
 
+def get_db_connection():
+    """MySQL 데이터베이스 연결을 생성합니다."""
+    return pymysql.connect(
+        host=os.getenv("DB_HOST"),
+        port=int(os.getenv("DB_PORT", "3306")),
+        user=os.getenv("DB_USER"),
+        password=os.getenv("DB_PASSWORD"),
+        database=os.getenv("DB_NAME"),
+        charset="utf8mb4",
+        cursorclass=pymysql.cursors.DictCursor,
+    )
+
+
 @app.route("/")
 def home():
-    return render_template("index.html")
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+            # 전체 자산, 사용 중, 수리 중 개수
+            cursor.execute(
+                """
+                SELECT
+                    COUNT(*) AS total,
+                    COALESCE(SUM(status = '사용중'), 0) AS in_use,
+                    COALESCE(SUM(status = '수리중'), 0) AS repairing
+                FROM assets
+                """
+            )
+            asset_counts = cursor.fetchone()
+
+            # 접수 상태인 장애 개수
+            cursor.execute(
+                """
+                SELECT COUNT(*) AS issue_count
+                FROM repair_history
+                WHERE status = '접수'
+                """
+            )
+            issue_result = cursor.fetchone()
+
+            # 최근 등록된 자산 목록
+            cursor.execute(
+                """
+                SELECT
+                    a.id,
+                    a.asset_code,
+                    a.asset_type,
+                    a.asset_name,
+                    a.user_name,
+                    a.status,
+                    d.name AS department_name
+                FROM assets AS a
+                LEFT JOIN departments AS d
+                    ON a.department_id = d.id
+                ORDER BY a.id DESC
+                LIMIT 10
+                """
+            )
+            assets = cursor.fetchall()
+
+    finally:
+        connection.close()
+
+    return render_template(
+        "index.html",
+        total_assets=asset_counts["total"],
+        in_use_assets=asset_counts["in_use"],
+        repairing_assets=asset_counts["repairing"],
+        issue_count=issue_result["issue_count"],
+        assets=assets,
+    )
+
+
+@app.route("/assets/new", methods=["GET", "POST"])
+def create_asset():
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+            if request.method == "POST":
+                asset_code = request.form["asset_code"].strip()
+                asset_type = request.form["asset_type"].strip()
+                asset_name = request.form["asset_name"].strip()
+                manufacturer = request.form.get("manufacturer", "").strip()
+                department_id = request.form.get("department_id") or None
+                user_name = request.form.get("user_name", "").strip()
+                ip_address = request.form.get("ip_address", "").strip()
+                status = request.form["status"]
+                purchase_date = request.form.get("purchase_date") or None
+                note = request.form.get("note", "").strip()
+
+                cursor.execute(
+                    """
+                    INSERT INTO assets (
+                        asset_code,
+                        asset_type,
+                        asset_name,
+                        manufacturer,
+                        department_id,
+                        user_name,
+                        ip_address,
+                        status,
+                        purchase_date,
+                        note
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    """,
+                    (
+                        asset_code,
+                        asset_type,
+                        asset_name,
+                        manufacturer,
+                        department_id,
+                        user_name,
+                        ip_address,
+                        status,
+                        purchase_date,
+                        note,
+                    ),
+                )
+
+                connection.commit()
+                return redirect(url_for("home"))
+
+            cursor.execute(
+                """
+                SELECT id, name
+                FROM departments
+                ORDER BY name
+                """
+            )
+            departments = cursor.fetchall()
+
+    finally:
+        connection.close()
+
+    return render_template(
+        "asset_form.html",
+        departments=departments,
+    )
 
 
 if __name__ == "__main__":
