@@ -99,18 +99,27 @@
                             </td>
 
                             <td>
-                                <form
-                                    method="post"
-                                    action="{{ url_for('delete_asset', asset_id=asset.id) }}"
-                                    onsubmit="return confirm('이 자산을 정말 삭제하시겠습니까?');"
-                                >
-                                    <button
-                                        class="delete-button"
-                                        type="submit"
+                                <div class="manage-actions">
+                                    <a
+                                        class="edit-button"
+                                        href="{{ url_for('edit_asset', asset_id=asset.id) }}"
                                     >
-                                        삭제
-                                    </button>
-                                </form>
+                                        수정
+                                    </a>
+
+                                    <form
+                                        method="post"
+                                        action="{{ url_for('delete_asset', asset_id=asset.id) }}"
+                                        onsubmit="return confirm('이 자산을 정말 삭제하시겠습니까?');"
+                                    >
+                                        <button
+                                            class="delete-button"
+                                            type="submit"
+                                        >
+                                            삭제
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                         {% endfor %}

@@ -4,7 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>IT 자산 등록</title>
+    <title>
+        {% if form_mode == "edit" %}
+            IT 자산 수정
+        {% else %}
+            IT 자산 등록
+        {% endif %}
+    </title>
 
     <link
         rel="stylesheet"
@@ -21,10 +27,21 @@
     <main class="container form-container">
         <div class="page-header">
             <div>
-                <h2>IT 자산 등록</h2>
+                <h2>
+                    {% if form_mode == "edit" %}
+                        IT 자산 수정
+                    {% else %}
+                        IT 자산 등록
+                    {% endif %}
+                </h2>
+
                 <p class="description">
-                    사내에서 사용하는 PC, 프린터, 서버 및
-                    네트워크 장비를 등록합니다.
+                    {% if form_mode == "edit" %}
+                        등록된 IT 자산 정보를 수정합니다.
+                    {% else %}
+                        사내에서 사용하는 PC, 프린터, 서버 및
+                        네트워크 장비를 등록합니다.
+                    {% endif %}
                 </p>
             </div>
 
@@ -38,29 +55,78 @@
                 <div class="form-grid">
                     <div class="form-group">
                         <label for="asset_code">자산번호 *</label>
+
                         <input
                             id="asset_code"
                             name="asset_code"
                             type="text"
                             placeholder="예: PC-001"
+                            value="{{ asset.asset_code if asset else '' }}"
                             required
                         >
                     </div>
 
                     <div class="form-group">
                         <label for="asset_type">자산 종류 *</label>
+
                         <select
                             id="asset_type"
                             name="asset_type"
                             required
                         >
                             <option value="">선택</option>
-                            <option value="PC">PC</option>
-                            <option value="노트북">노트북</option>
-                            <option value="모니터">모니터</option>
-                            <option value="프린터">프린터</option>
-                            <option value="서버">서버</option>
-                            <option value="네트워크 장비">
+
+                            <option
+                                value="PC"
+                                {% if asset and asset.asset_type == "PC" %}
+                                    selected
+                                {% endif %}
+                            >
+                                PC
+                            </option>
+
+                            <option
+                                value="노트북"
+                                {% if asset and asset.asset_type == "노트북" %}
+                                    selected
+                                {% endif %}
+                            >
+                                노트북
+                            </option>
+
+                            <option
+                                value="모니터"
+                                {% if asset and asset.asset_type == "모니터" %}
+                                    selected
+                                {% endif %}
+                            >
+                                모니터
+                            </option>
+
+                            <option
+                                value="프린터"
+                                {% if asset and asset.asset_type == "프린터" %}
+                                    selected
+                                {% endif %}
+                            >
+                                프린터
+                            </option>
+
+                            <option
+                                value="서버"
+                                {% if asset and asset.asset_type == "서버" %}
+                                    selected
+                                {% endif %}
+                            >
+                                서버
+                            </option>
+
+                            <option
+                                value="네트워크 장비"
+                                {% if asset and asset.asset_type == "네트워크 장비" %}
+                                    selected
+                                {% endif %}
+                            >
                                 네트워크 장비
                             </option>
                         </select>
@@ -68,27 +134,32 @@
 
                     <div class="form-group">
                         <label for="asset_name">자산명 *</label>
+
                         <input
                             id="asset_name"
                             name="asset_name"
                             type="text"
                             placeholder="예: 생산라인 업무용 PC"
+                            value="{{ asset.asset_name if asset else '' }}"
                             required
                         >
                     </div>
 
                     <div class="form-group">
                         <label for="manufacturer">제조사</label>
+
                         <input
                             id="manufacturer"
                             name="manufacturer"
                             type="text"
                             placeholder="예: Samsung"
+                            value="{{ asset.manufacturer if asset and asset.manufacturer else '' }}"
                         >
                     </div>
 
                     <div class="form-group">
                         <label for="department_id">사용 부서</label>
+
                         <select
                             id="department_id"
                             name="department_id"
@@ -96,7 +167,12 @@
                             <option value="">미지정</option>
 
                             {% for department in departments %}
-                            <option value="{{ department.id }}">
+                            <option
+                                value="{{ department.id }}"
+                                {% if asset and asset.department_id == department.id %}
+                                    selected
+                                {% endif %}
+                            >
                                 {{ department.name }}
                             </option>
                             {% endfor %}
@@ -105,51 +181,90 @@
 
                     <div class="form-group">
                         <label for="user_name">사용자</label>
+
                         <input
                             id="user_name"
                             name="user_name"
                             type="text"
                             placeholder="예: 김생산"
+                            value="{{ asset.user_name if asset and asset.user_name else '' }}"
                         >
                     </div>
 
                     <div class="form-group">
                         <label for="ip_address">IP 주소</label>
+
                         <input
                             id="ip_address"
                             name="ip_address"
                             type="text"
                             placeholder="예: 192.168.0.10"
+                            value="{{ asset.ip_address if asset and asset.ip_address else '' }}"
                         >
                     </div>
 
                     <div class="form-group">
                         <label for="status">상태 *</label>
+
                         <select id="status" name="status" required>
-                            <option value="사용중">사용 중</option>
-                            <option value="대기">대기</option>
-                            <option value="수리중">수리 중</option>
-                            <option value="폐기">폐기</option>
+                            <option
+                                value="사용중"
+                                {% if not asset or asset.status == "사용중" %}
+                                    selected
+                                {% endif %}
+                            >
+                                사용 중
+                            </option>
+
+                            <option
+                                value="대기"
+                                {% if asset and asset.status == "대기" %}
+                                    selected
+                                {% endif %}
+                            >
+                                대기
+                            </option>
+
+                            <option
+                                value="수리중"
+                                {% if asset and asset.status == "수리중" %}
+                                    selected
+                                {% endif %}
+                            >
+                                수리 중
+                            </option>
+
+                            <option
+                                value="폐기"
+                                {% if asset and asset.status == "폐기" %}
+                                    selected
+                                {% endif %}
+                            >
+                                폐기
+                            </option>
                         </select>
                     </div>
 
                     <div class="form-group">
                         <label for="purchase_date">구매일</label>
+
                         <input
                             id="purchase_date"
                             name="purchase_date"
                             type="date"
+                            value="{{ asset.purchase_date if asset and asset.purchase_date else '' }}"
                         >
                     </div>
 
                     <div class="form-group form-group-wide">
                         <label for="note">비고</label>
+
                         <textarea
                             id="note"
                             name="note"
                             rows="4"
                             placeholder="자산 관련 참고사항을 입력하세요."
-                        ></textarea>
+                        >{{ asset.note if asset and asset.note else '' }}</textarea>
                     </div>
                 </div>
 
@@ -162,7 +277,11 @@
                     </a>
 
                     <button type="submit">
-                        자산 등록
+                        {% if form_mode == "edit" %}
+                            수정 완료
+                        {% else %}
+                            자산 등록
+                        {% endif %}
                     </button>
                 </div>
             </form>

@@ -148,7 +148,9 @@ def create_asset():
 
     return render_template(
         "asset_form.html",
+        asset=None,
         departments=departments,
+        form_mode="create",
     )
 
 @app.route("/assets/<int:asset_id>/delete", methods=["POST"])
@@ -171,6 +173,90 @@ def delete_asset(asset_id):
         connection.close()
 
     return redirect(url_for("home"))
+
+@app.route("/assets/<int:asset_id>/edit", methods=["GET", "POST"])
+def edit_asset(asset_id):
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+            if request.method == "POST":
+                asset_code = request.form["asset_code"].strip()
+                asset_type = request.form["asset_type"].strip()
+                asset_name = request.form["asset_name"].strip()
+                manufacturer = request.form.get("manufacturer", "").strip()
+                department_id = request.form.get("department_id") or None
+                user_name = request.form.get("user_name", "").strip()
+                ip_address = request.form.get("ip_address", "").strip()
+                status = request.form["status"]
+                purchase_date = request.form.get("purchase_date") or None
+                note = request.form.get("note", "").strip()
+
+                cursor.execute(
+                    """
+                    UPDATE assets
+                    SET
+                        asset_code = %s,
+                        asset_type = %s,
+                        asset_name = %s,
+                        manufacturer = %s,
+                        department_id = %s,
+                        user_name = %s,
+                        ip_address = %s,
+                        status = %s,
+                        purchase_date = %s,
+                        note = %s
+                    WHERE id = %s
+                    """,
+                    (
+                        asset_code,
+                        asset_type,
+                        asset_name,
+                        manufacturer,
+                        department_id,
+                        user_name,
+                        ip_address,
+                        status,
+                        purchase_date,
+                        note,
+                        asset_id,
+                    ),
+                )
+
+                connection.commit()
+                return redirect(url_for("home"))
+
+            cursor.execute(
+                """
+                SELECT *
+                FROM assets
+                WHERE id = %s
+                """,
+                (asset_id,),
+            )
+            asset = cursor.fetchone()
+
+            cursor.execute(
+                """
+                SELECT id, name
+                FROM departments
+                ORDER BY name
+                """
+            )
+            departments = cursor.fetchall()
+
+    finally:
+        connection.close()
+
+    if asset is None:
+        return "존재하지 않는 자산입니다.", 404
+
+    return render_template(
+        "asset_form.html",
+        asset=asset,
+        departments=departments,
+        form_mode="edit",
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)

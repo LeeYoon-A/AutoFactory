@@ -261,3 +261,29 @@ td small {
 .delete-button:hover {
     background: #fee2e2;
 }
+
+.manage-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.manage-actions form {
+    margin: 0;
+}
+
+.edit-button {
+    display: inline-block;
+    padding: 7px 11px;
+    border: 1px solid #bfdbfe;
+    border-radius: 7px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.edit-button:hover {
+    background: #dbeafe;
+}
