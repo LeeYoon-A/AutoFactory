@@ -47,6 +47,131 @@
             </div>
         </section>
 
+        <section class="dashboard-grid">
+            <article class="chart-panel chart-panel-wide">
+                <div class="chart-header">
+                    <div>
+                        <h3>자산 종류별 현황</h3>
+
+                        <p>
+                            등록된 자산을 종류별로 비교합니다.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="assetTypeChart"></canvas>
+                </div>
+            </article>
+
+            <article class="chart-panel">
+                <div class="chart-header">
+                    <div>
+                        <h3>자산 상태별 비율</h3>
+
+                        <p>
+                            사용 중, 대기, 수리 중 등의 비율입니다.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="chart-container chart-container-small">
+                    <canvas id="assetStatusChart"></canvas>
+                </div>
+            </article>
+
+            <article class="chart-panel">
+                <div class="chart-header">
+                    <div>
+                        <h3>장애 처리 현황</h3>
+
+                        <p>
+                            접수부터 완료까지의 처리 상태입니다.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="chart-container chart-container-small">
+                    <canvas id="repairStatusChart"></canvas>
+                </div>
+            </article>
+        </section>
+
+        <section class="panel recent-repair-panel">
+            <div class="panel-header">
+                <div>
+                    <h3>최근 장애 이력</h3>
+
+                    <p class="panel-description">
+                        가장 최근에 등록된 장애 이력 5건입니다.
+                    </p>
+                </div>
+
+                <a
+                    class="secondary-button"
+                    href="{{ url_for('repair_list') }}"
+                >
+                    전체 장애 보기
+                </a>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>자산번호</th>
+                            <th>자산명</th>
+                            <th>장애 제목</th>
+                            <th>상태</th>
+                            <th>접수일</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% if recent_repairs %}
+                            {% for repair in recent_repairs %}
+                            <tr>
+                                <td>
+                                    <strong>
+                                        {{ repair.asset_code }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ repair.asset_name }}
+                                </td>
+
+                                <td>
+                                    {{ repair.issue_title }}
+                                </td>
+
+                                <td>
+                                    <span class="status-badge">
+                                        {{ repair.status }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if repair.requested_at %}
+                                        {{ repair.requested_at.strftime("%Y-%m-%d %H:%M") }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="empty">
+                                    등록된 장애 이력이 없습니다.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
         <section class="panel">
             <div class="panel-header">
                 <h3>IT 자산 목록</h3>
@@ -149,18 +274,21 @@
             {% if keyword or selected_status %}
             <div class="search-result-info">
                 <span>
-                    검색 결과: <strong>{{ assets|length }}</strong>건
+                    검색 결과:
+                    <strong>{{ assets|length }}</strong>건
                 </span>
 
                 {% if keyword %}
                 <span>
-                    검색어: <strong>{{ keyword }}</strong>
+                    검색어:
+                    <strong>{{ keyword }}</strong>
                 </span>
                 {% endif %}
 
                 {% if selected_status %}
                 <span>
-                    상태: <strong>{{ selected_status }}</strong>
+                    상태:
+                    <strong>{{ selected_status }}</strong>
                 </span>
                 {% endif %}
             </div>
@@ -183,10 +311,13 @@
                         {% if assets %}
                             {% for asset in assets %}
                             <tr>
-                                <td>{{ asset.asset_code }}</td>
+                                <td>
+                                    {{ asset.asset_code }}
+                                </td>
 
                                 <td>
                                     {{ asset.asset_type }}
+
                                     <small>
                                         {{ asset.asset_name }}
                                     </small>
@@ -243,5 +374,155 @@
             </div>
         </section>
     </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const assetTypeLabels =
+            {{ asset_type_labels | tojson }};
+
+        const assetTypeValues =
+            {{ asset_type_values | tojson }};
+
+        const assetStatusLabels =
+            {{ asset_status_labels | tojson }};
+
+        const assetStatusValues =
+            {{ asset_status_values | tojson }};
+
+        const repairStatusLabels =
+            {{ repair_status_labels | tojson }};
+
+        const repairStatusValues =
+            {{ repair_status_values | tojson }};
+
+        new Chart(
+            document.getElementById("assetTypeChart"),
+            {
+                type: "bar",
+
+                data: {
+                    labels: assetTypeLabels,
+
+                    datasets: [
+                        {
+                            label: "자산 수",
+                            data: assetTypeValues,
+                            backgroundColor: "#3b82f6",
+                            borderColor: "#2563eb",
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
+        new Chart(
+            document.getElementById("assetStatusChart"),
+            {
+                type: "doughnut",
+
+                data: {
+                    labels: assetStatusLabels,
+
+                    datasets: [
+                        {
+                            data: assetStatusValues,
+
+                            backgroundColor: [
+                                "#22c55e",
+                                "#94a3b8",
+                                "#f59e0b",
+                                "#ef4444",
+                                "#3b82f6"
+                            ],
+
+                            borderWidth: 2,
+                            borderColor: "#ffffff"
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "62%",
+
+                    plugins: {
+                        legend: {
+                            position: "bottom"
+                        }
+                    }
+                }
+            }
+        );
+
+        new Chart(
+            document.getElementById("repairStatusChart"),
+            {
+                type: "bar",
+
+                data: {
+                    labels: repairStatusLabels,
+
+                    datasets: [
+                        {
+                            label: "장애 건수",
+                            data: repairStatusValues,
+
+                            backgroundColor: [
+                                "#ef4444",
+                                "#f59e0b",
+                                "#22c55e"
+                            ],
+
+                            borderRadius: 6
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            }
+        );
+    </script>
 </body>
 </html>

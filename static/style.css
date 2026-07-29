@@ -501,3 +501,81 @@ td small {
     color: #334155;
     font-size: 14px;
 }
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.chart-panel {
+    padding: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.chart-panel-wide {
+    grid-column: 1 / -1;
+}
+
+.chart-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.chart-header h3 {
+    margin: 0 0 6px;
+    color: #1e293b;
+    font-size: 18px;
+}
+
+.chart-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 300px;
+}
+
+.chart-container-small {
+    height: 270px;
+}
+
+.recent-repair-panel {
+    margin-bottom: 24px;
+}
+
+.panel-description {
+    margin: 6px 0 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+@media (max-width: 900px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-panel-wide {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .chart-container {
+        height: 240px;
+    }
+
+    .chart-panel {
+        padding: 16px;
+    }
+}

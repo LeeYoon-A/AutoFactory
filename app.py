@@ -53,6 +53,91 @@ def home():
             )
             issue_result = cursor.fetchone()
 
+            # 자산 종류별 통계
+            cursor.execute(
+                """
+                SELECT
+                    asset_type,
+                    COUNT(*) AS count
+                FROM assets
+                GROUP BY asset_type
+                ORDER BY count DESC, asset_type
+                """
+            )
+            asset_type_rows = cursor.fetchall()
+
+            asset_type_labels = [
+                row["asset_type"] for row in asset_type_rows
+            ]
+            asset_type_values = [
+                row["count"] for row in asset_type_rows
+            ]
+
+            # 자산 상태별 통계
+            cursor.execute(
+                """
+                SELECT
+                    status,
+                    COUNT(*) AS count
+                FROM assets
+                GROUP BY status
+                ORDER BY count DESC, status
+                """
+            )
+            asset_status_rows = cursor.fetchall()
+
+            asset_status_labels = [
+                row["status"] for row in asset_status_rows
+            ]
+            asset_status_values = [
+                row["count"] for row in asset_status_rows
+            ]
+
+            # 장애 처리 상태별 통계
+            cursor.execute(
+                """
+                SELECT
+                    status,
+                    COUNT(*) AS count
+                FROM repair_history
+                GROUP BY status
+                ORDER BY
+                    CASE status
+                        WHEN '접수' THEN 1
+                        WHEN '진행중' THEN 2
+                        WHEN '완료' THEN 3
+                        ELSE 4
+                    END
+                """
+            )
+            repair_status_rows = cursor.fetchall()
+
+            repair_status_labels = [
+                row["status"] for row in repair_status_rows
+            ]
+            repair_status_values = [
+                row["count"] for row in repair_status_rows
+            ]
+
+            # 최근 장애 이력 5건
+            cursor.execute(
+                """
+                SELECT
+                    r.id,
+                    r.issue_title,
+                    r.status,
+                    r.requested_at,
+                    a.asset_code,
+                    a.asset_name
+                FROM repair_history AS r
+                INNER JOIN assets AS a
+                    ON r.asset_id = a.id
+                ORDER BY r.id DESC
+                LIMIT 5
+                """
+            )
+            recent_repairs = cursor.fetchall()
+
             # 검색 및 필터 조건 생성
             conditions = []
             parameters = []
@@ -127,6 +212,13 @@ def home():
         assets=assets,
         keyword=keyword,
         selected_status=status,
+        asset_type_labels=asset_type_labels,
+        asset_type_values=asset_type_values,
+        asset_status_labels=asset_status_labels,
+        asset_status_values=asset_status_values,
+        repair_status_labels=repair_status_labels,
+        repair_status_values=repair_status_values,
+        recent_repairs=recent_repairs,
     )
 
 
