@@ -24,6 +24,9 @@ def get_db_connection():
 
 @app.route("/")
 def home():
+    keyword = request.args.get("keyword", "").strip()
+    status = request.args.get("status", "").strip()
+
     connection = get_db_connection()
 
     try:
@@ -50,24 +53,66 @@ def home():
             )
             issue_result = cursor.fetchone()
 
-            # 최근 등록된 자산 목록
-            cursor.execute(
-                """
+            # 검색 및 필터 조건 생성
+            conditions = []
+            parameters = []
+
+            if keyword:
+                search_keyword = f"%{keyword}%"
+
+                conditions.append(
+                    """
+                    (
+                        a.asset_code LIKE %s
+                        OR a.asset_type LIKE %s
+                        OR a.asset_name LIKE %s
+                        OR a.manufacturer LIKE %s
+                        OR a.user_name LIKE %s
+                        OR d.name LIKE %s
+                    )
+                    """
+                )
+
+                parameters.extend(
+                    [
+                        search_keyword,
+                        search_keyword,
+                        search_keyword,
+                        search_keyword,
+                        search_keyword,
+                        search_keyword,
+                    ]
+                )
+
+            if status:
+                conditions.append("a.status = %s")
+                parameters.append(status)
+
+            where_clause = ""
+
+            if conditions:
+                where_clause = "WHERE " + " AND ".join(conditions)
+
+            # 검색 및 필터가 적용된 자산 목록
+            asset_query = f"""
                 SELECT
                     a.id,
                     a.asset_code,
                     a.asset_type,
                     a.asset_name,
+                    a.manufacturer,
                     a.user_name,
                     a.status,
                     d.name AS department_name
                 FROM assets AS a
                 LEFT JOIN departments AS d
                     ON a.department_id = d.id
+                {where_clause}
                 ORDER BY a.id DESC
-                LIMIT 10
-                """
-            )
+                LIMIT 100
+            """
+
+            cursor.execute(asset_query, parameters)
             assets = cursor.fetchall()
 
     finally:
@@ -80,6 +125,8 @@ def home():
         repairing_assets=asset_counts["repairing"],
         issue_count=issue_result["issue_count"],
         assets=assets,
+        keyword=keyword,
+        selected_status=status,
     )
 
 
@@ -153,6 +200,7 @@ def create_asset():
         form_mode="create",
     )
 
+
 @app.route("/assets/<int:asset_id>/delete", methods=["POST"])
 def delete_asset(asset_id):
     connection = get_db_connection()
@@ -173,6 +221,7 @@ def delete_asset(asset_id):
         connection.close()
 
     return redirect(url_for("home"))
+
 
 @app.route("/assets/<int:asset_id>/edit", methods=["GET", "POST"])
 def edit_asset(asset_id):
@@ -257,6 +306,7 @@ def edit_asset(asset_id):
         departments=departments,
         form_mode="edit",
     )
+
 
 if __name__ == "__main__":
     app.run(debug=True)

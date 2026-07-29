@@ -49,7 +49,7 @@
 
         <section class="panel">
             <div class="panel-header">
-                <h3>최근 IT 자산</h3>
+                <h3>IT 자산 목록</h3>
 
                 <a
                     class="button-link"
@@ -59,79 +59,179 @@
                 </a>
             </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>자산번호</th>
-                        <th>종류</th>
-                        <th>부서</th>
-                        <th>사용자</th>
-                        <th>상태</th>
-                        <th>관리</th>
-                    </tr>
-                </thead>
+            <form
+                class="search-form"
+                method="get"
+                action="{{ url_for('home') }}"
+            >
+                <div class="search-group">
+                    <label for="keyword">검색어</label>
 
-                <tbody>
-                    {% if assets %}
-                        {% for asset in assets %}
+                    <input
+                        id="keyword"
+                        name="keyword"
+                        type="text"
+                        value="{{ keyword }}"
+                        placeholder="자산번호, 자산명, 제조사, 사용자, 부서 검색"
+                    >
+                </div>
+
+                <div class="search-group">
+                    <label for="status">상태</label>
+
+                    <select id="status" name="status">
+                        <option value="">전체</option>
+
+                        <option
+                            value="사용중"
+                            {% if selected_status == "사용중" %}
+                                selected
+                            {% endif %}
+                        >
+                            사용 중
+                        </option>
+
+                        <option
+                            value="대기"
+                            {% if selected_status == "대기" %}
+                                selected
+                            {% endif %}
+                        >
+                            대기
+                        </option>
+
+                        <option
+                            value="수리중"
+                            {% if selected_status == "수리중" %}
+                                selected
+                            {% endif %}
+                        >
+                            수리 중
+                        </option>
+
+                        <option
+                            value="폐기"
+                            {% if selected_status == "폐기" %}
+                                selected
+                            {% endif %}
+                        >
+                            폐기
+                        </option>
+                    </select>
+                </div>
+
+                <div class="search-actions">
+                    <button
+                        class="search-button"
+                        type="submit"
+                    >
+                        검색
+                    </button>
+
+                    <a
+                        class="reset-button"
+                        href="{{ url_for('home') }}"
+                    >
+                        초기화
+                    </a>
+                </div>
+            </form>
+
+            {% if keyword or selected_status %}
+            <div class="search-result-info">
+                <span>
+                    검색 결과: <strong>{{ assets|length }}</strong>건
+                </span>
+
+                {% if keyword %}
+                <span>
+                    검색어: <strong>{{ keyword }}</strong>
+                </span>
+                {% endif %}
+
+                {% if selected_status %}
+                <span>
+                    상태: <strong>{{ selected_status }}</strong>
+                </span>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
                         <tr>
-                            <td>{{ asset.asset_code }}</td>
+                            <th>자산번호</th>
+                            <th>종류</th>
+                            <th>부서</th>
+                            <th>사용자</th>
+                            <th>상태</th>
+                            <th>관리</th>
+                        </tr>
+                    </thead>
 
-                            <td>
-                                {{ asset.asset_type }}
-                                <small>
-                                    {{ asset.asset_name }}
-                                </small>
-                            </td>
+                    <tbody>
+                        {% if assets %}
+                            {% for asset in assets %}
+                            <tr>
+                                <td>{{ asset.asset_code }}</td>
 
-                            <td>
-                                {{ asset.department_name or '-' }}
-                            </td>
+                                <td>
+                                    {{ asset.asset_type }}
+                                    <small>
+                                        {{ asset.asset_name }}
+                                    </small>
+                                </td>
 
-                            <td>
-                                {{ asset.user_name or '-' }}
-                            </td>
+                                <td>
+                                    {{ asset.department_name or '-' }}
+                                </td>
 
-                            <td>
-                                <span class="status-badge">
-                                    {{ asset.status }}
-                                </span>
-                            </td>
+                                <td>
+                                    {{ asset.user_name or '-' }}
+                                </td>
 
-                            <td>
-                                <div class="manage-actions">
-                                    <a
-                                        class="edit-button"
-                                        href="{{ url_for('edit_asset', asset_id=asset.id) }}"
-                                    >
-                                        수정
-                                    </a>
+                                <td>
+                                    <span class="status-badge">
+                                        {{ asset.status }}
+                                    </span>
+                                </td>
 
-                                    <form
-                                        method="post"
-                                        action="{{ url_for('delete_asset', asset_id=asset.id) }}"
-                                        onsubmit="return confirm('이 자산을 정말 삭제하시겠습니까?');"
-                                    >
-                                        <button
-                                            class="delete-button"
-                                            type="submit"
+                                <td>
+                                    <div class="manage-actions">
+                                        <a
+                                            class="edit-button"
+                                            href="{{ url_for('edit_asset', asset_id=asset.id) }}"
                                         >
-                                            삭제
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    {% else %}
-                        <tr>
-                            <td colspan="6" class="empty">
-                                등록된 자산이 없습니다.
-                            </td>
-                        </tr>
-                    {% endif %}
-                </tbody>
-            </table>
+                                            수정
+                                        </a>
+
+                                        <form
+                                            method="post"
+                                            action="{{ url_for('delete_asset', asset_id=asset.id) }}"
+                                            onsubmit="return confirm('이 자산을 정말 삭제하시겠습니까?');"
+                                        >
+                                            <button
+                                                class="delete-button"
+                                                type="submit"
+                                            >
+                                                삭제
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="empty">
+                                    검색 조건에 맞는 자산이 없습니다.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
         </section>
     </main>
 </body>
