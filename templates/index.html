@@ -312,7 +312,13 @@
                             {% for asset in assets %}
                             <tr>
                                 <td>
-                                    {{ asset.asset_code }}
+                                    <a
+                                    class="asset-code-link"
+                                    href="{{ url_for('asset_detail', asset_id=asset.id) }}"
+                                    >
+                                     {{ asset.asset_code }}
+                                     </a>
+                                     
                                 </td>
 
                                 <td>

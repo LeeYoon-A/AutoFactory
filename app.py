@@ -471,6 +471,66 @@ def edit_repair(repair_id):
         repair=repair,
     )
 
+@app.route("/assets/<int:asset_id>")
+def asset_detail(asset_id):
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+            # 자산 기본정보 조회
+            cursor.execute(
+                """
+                SELECT
+                    a.id,
+                    a.asset_code,
+                    a.asset_type,
+                    a.asset_name,
+                    a.manufacturer,
+                    a.user_name,
+                    a.ip_address,
+                    a.status,
+                    a.purchase_date,
+                    a.note,
+                    d.name AS department_name
+                FROM assets AS a
+                LEFT JOIN departments AS d
+                    ON a.department_id = d.id
+                WHERE a.id = %s
+                """,
+                (asset_id,),
+            )
+            asset = cursor.fetchone()
+
+            if asset is None:
+                return "존재하지 않는 자산입니다.", 404
+
+            # 해당 자산의 장애 이력 조회
+            cursor.execute(
+                """
+                SELECT
+                    id,
+                    issue_title,
+                    issue_detail,
+                    status,
+                    requested_at,
+                    completed_at
+                FROM repair_history
+                WHERE asset_id = %s
+                ORDER BY id DESC
+                """,
+                (asset_id,),
+            )
+            repair_history = cursor.fetchall()
+
+    finally:
+        connection.close()
+
+    return render_template(
+        "asset_detail.html",
+        asset=asset,
+        repair_history=repair_history,
+    )
+
 @app.route("/assets/new", methods=["GET", "POST"])
 def create_asset():
     connection = get_db_connection()

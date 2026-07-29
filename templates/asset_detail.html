@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ asset.asset_code }} - AutoFactory</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+    <header class="topbar">
+        <h1>AutoFactory</h1>
+        <span>IT Management System</span>
+    </header>
+
+    <main class="container">
+        <div class="detail-page-header">
+            <div>
+                <p class="detail-label">IT 자산 상세정보</p>
+
+                <h2>
+                    {{ asset.asset_code }}
+                </h2>
+
+                <p class="description">
+                    {{ asset.asset_type }} · {{ asset.asset_name }}
+                </p>
+            </div>
+
+            <div class="header-actions">
+                <a
+                    class="secondary-button"
+                    href="{{ url_for('home') }}"
+                >
+                    목록으로
+                </a>
+
+                <a
+                    class="button-link"
+                    href="{{ url_for('edit_asset', asset_id=asset.id) }}"
+                >
+                    자산 수정
+                </a>
+            </div>
+        </div>
+
+        <section class="detail-summary">
+            <div class="detail-summary-item">
+                <span>자산 상태</span>
+
+                <strong>
+                    <span class="status-badge">
+                        {{ asset.status }}
+                    </span>
+                </strong>
+            </div>
+
+            <div class="detail-summary-item">
+                <span>사용 부서</span>
+
+                <strong>
+                    {{ asset.department_name or '-' }}
+                </strong>
+            </div>
+
+            <div class="detail-summary-item">
+                <span>사용자</span>
+
+                <strong>
+                    {{ asset.user_name or '-' }}
+                </strong>
+            </div>
+
+            <div class="detail-summary-item">
+                <span>장애 이력</span>
+
+                <strong>
+                    {{ repair_history|length }}건
+                </strong>
+            </div>
+        </section>
+
+        <section class="panel detail-panel">
+            <div class="panel-header">
+                <h3>자산 기본정보</h3>
+            </div>
+
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span>자산번호</span>
+                    <strong>{{ asset.asset_code }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>자산 종류</span>
+                    <strong>{{ asset.asset_type }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>자산명</span>
+                    <strong>{{ asset.asset_name }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>제조사</span>
+                    <strong>{{ asset.manufacturer or '-' }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>사용 부서</span>
+                    <strong>{{ asset.department_name or '-' }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>사용자</span>
+                    <strong>{{ asset.user_name or '-' }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>IP 주소</span>
+                    <strong>{{ asset.ip_address or '-' }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>구매일</span>
+
+                    <strong>
+                        {% if asset.purchase_date %}
+                            {{ asset.purchase_date.strftime("%Y-%m-%d") }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="detail-item detail-item-full">
+                    <span>비고</span>
+
+                    <p>
+                        {{ asset.note or '등록된 비고가 없습니다.' }}
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <div>
+                    <h3>장애 및 수리 이력</h3>
+
+                    <p class="panel-description">
+                        이 자산에 등록된 장애 처리 내역입니다.
+                    </p>
+                </div>
+
+                <a
+                    class="button-link"
+                    href="{{ url_for('create_repair') }}"
+                >
+                    장애 등록
+                </a>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>장애 제목</th>
+                            <th>상세 내용</th>
+                            <th>상태</th>
+                            <th>접수일</th>
+                            <th>완료일</th>
+                            <th>관리</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% if repair_history %}
+                            {% for repair in repair_history %}
+                            <tr>
+                                <td>
+                                    <strong>
+                                        {{ repair.issue_title }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ repair.issue_detail or '-' }}
+                                </td>
+
+                                <td>
+                                    <span class="status-badge">
+                                        {{ repair.status }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if repair.requested_at %}
+                                        {{ repair.requested_at.strftime("%Y-%m-%d %H:%M") }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if repair.completed_at %}
+                                        {{ repair.completed_at.strftime("%Y-%m-%d %H:%M") }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <a
+                                        class="edit-button"
+                                        href="{{ url_for('edit_repair', repair_id=repair.id) }}"
+                                    >
+                                        수정
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="empty">
+                                    등록된 장애 이력이 없습니다.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
