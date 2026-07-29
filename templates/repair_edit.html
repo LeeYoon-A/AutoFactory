@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>장애 이력 수정</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+    <header class="topbar">
+        <h1>AutoFactory</h1>
+        <span>IT Management System</span>
+    </header>
+
+    <main class="container form-container">
+        <div class="page-header">
+            <div>
+                <h2>장애 이력 수정</h2>
+
+                <p class="description">
+                    장애 내용과 처리 상태를 수정합니다.
+                </p>
+            </div>
+
+            <a
+                class="secondary-link"
+                href="{{ url_for('repair_list') }}"
+            >
+                장애 목록으로 돌아가기
+            </a>
+        </div>
+
+        <section class="form-panel">
+            <div class="selected-asset">
+                <span class="selected-asset-label">
+                    대상 자산
+                </span>
+
+                <strong>
+                    {{ repair.asset_code }}
+                </strong>
+
+                <span>
+                    {{ repair.asset_type }}
+                    ·
+                    {{ repair.asset_name }}
+                </span>
+            </div>
+
+            <form method="post">
+                <div class="form-grid">
+                    <div class="form-group form-group-wide">
+                        <label for="issue_title">
+                            장애 제목 *
+                        </label>
+
+                        <input
+                            id="issue_title"
+                            name="issue_title"
+                            type="text"
+                            value="{{ repair.issue_title }}"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">
+                            처리 상태 *
+                        </label>
+
+                        <select
+                            id="status"
+                            name="status"
+                            required
+                        >
+                            <option
+                                value="접수"
+                                {% if repair.status == "접수" %}
+                                    selected
+                                {% endif %}
+                            >
+                                접수
+                            </option>
+
+                            <option
+                                value="진행중"
+                                {% if repair.status == "진행중" %}
+                                    selected
+                                {% endif %}
+                            >
+                                진행 중
+                            </option>
+
+                            <option
+                                value="완료"
+                                {% if repair.status == "완료" %}
+                                    selected
+                                {% endif %}
+                            >
+                                완료
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group form-group-wide">
+                        <label for="issue_detail">
+                            장애 상세 내용
+                        </label>
+
+                        <textarea
+                            id="issue_detail"
+                            name="issue_detail"
+                            rows="7"
+                            placeholder="발생 증상, 확인 내용, 처리 내용을 입력하세요."
+                        >{{ repair.issue_detail or "" }}</textarea>
+                    </div>
+
+                    <div class="repair-date-info form-group-wide">
+                        <div>
+                            <span>접수일</span>
+
+                            <strong>
+                                {% if repair.requested_at %}
+                                    {{ repair.requested_at.strftime("%Y-%m-%d %H:%M") }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>완료일</span>
+
+                            <strong>
+                                {% if repair.completed_at %}
+                                    {{ repair.completed_at.strftime("%Y-%m-%d %H:%M") }}
+                                {% else %}
+                                    미완료
+                                {% endif %}
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a
+                        class="cancel-link"
+                        href="{{ url_for('repair_list') }}"
+                    >
+                        취소
+                    </a>
+
+                    <button type="submit">
+                        수정 저장
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

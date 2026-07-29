@@ -51,12 +51,21 @@
             <div class="panel-header">
                 <h3>IT 자산 목록</h3>
 
-                <a
-                    class="button-link"
-                    href="{{ url_for('create_asset') }}"
-                >
-                    자산 등록
-                </a>
+                <div class="header-actions">
+                    <a
+                        class="secondary-button"
+                        href="{{ url_for('repair_list') }}"
+                    >
+                        장애 관리
+                    </a>
+
+                    <a
+                        class="button-link"
+                        href="{{ url_for('create_asset') }}"
+                    >
+                        자산 등록
+                    </a>
+                </div>
             </div>
 
             <form

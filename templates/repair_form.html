@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>장애 접수</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+    <header class="topbar">
+        <h1>AutoFactory</h1>
+        <span>IT Management System</span>
+    </header>
+
+    <main class="container form-container">
+        <div class="page-header">
+            <div>
+                <h2>장애 접수</h2>
+
+                <p class="description">
+                    장애가 발생한 IT 자산과 상세 내용을 등록합니다.
+                </p>
+            </div>
+
+            <a
+                class="secondary-link"
+                href="{{ url_for('repair_list') }}"
+            >
+                장애 목록으로 돌아가기
+            </a>
+        </div>
+
+        <section class="form-panel">
+            <form method="post">
+                <div class="form-grid">
+                    <div class="form-group form-group-wide">
+                        <label for="asset_id">장애 자산 *</label>
+
+                        <select
+                            id="asset_id"
+                            name="asset_id"
+                            required
+                        >
+                            <option value="">자산을 선택하세요</option>
+
+                            {% for asset in assets %}
+                            <option value="{{ asset.id }}">
+                                {{ asset.asset_code }}
+                                ·
+                                {{ asset.asset_type }}
+                                ·
+                                {{ asset.asset_name }}
+                                ·
+                                현재 상태: {{ asset.status }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group form-group-wide">
+                        <label for="issue_title">장애 제목 *</label>
+
+                        <input
+                            id="issue_title"
+                            name="issue_title"
+                            type="text"
+                            placeholder="예: 생산라인 PC 부팅 불가"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">처리 상태 *</label>
+
+                        <select
+                            id="status"
+                            name="status"
+                            required
+                        >
+                            <option value="접수" selected>
+                                접수
+                            </option>
+
+                            <option value="진행중">
+                                진행 중
+                            </option>
+
+                            <option value="완료">
+                                완료
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group form-group-wide">
+                        <label for="issue_detail">장애 상세 내용</label>
+
+                        <textarea
+                            id="issue_detail"
+                            name="issue_detail"
+                            rows="6"
+                            placeholder="발생 증상, 확인 내용, 요청 사항 등을 입력하세요."
+                        ></textarea>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a
+                        class="cancel-link"
+                        href="{{ url_for('repair_list') }}"
+                    >
+                        취소
+                    </a>
+
+                    <button type="submit">
+                        장애 접수
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

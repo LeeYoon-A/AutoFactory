@@ -400,3 +400,104 @@ td small {
         flex: 1;
     }
 }
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    color: #334155;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.secondary-button:hover {
+    background: #f1f5f9;
+}
+
+.complete-button {
+    padding: 7px 11px;
+    border: 1px solid #bbf7d0;
+    border-radius: 7px;
+    background: #f0fdf4;
+    color: #15803d;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.complete-button:hover {
+    background: #dcfce7;
+}
+
+.completed-text {
+    font-size: 13px;
+    font-weight: bold;
+    color: #64748b;
+}
+
+.repair-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+}
+
+.repair-actions form {
+    margin: 0;
+}
+
+.selected-asset {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    padding: 16px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #334155;
+}
+
+.selected-asset-label {
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.repair-date-info {
+    display: flex;
+    gap: 30px;
+    padding: 16px;
+    border-radius: 9px;
+    background: #f8fafc;
+}
+
+.repair-date-info div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.repair-date-info span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.repair-date-info strong {
+    color: #334155;
+    font-size: 14px;
+}

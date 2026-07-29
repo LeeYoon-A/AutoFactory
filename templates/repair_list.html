@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>장애 이력 관리</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+    <header class="topbar">
+        <h1>AutoFactory</h1>
+        <span>IT Management System</span>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <div>
+                <h2>장애 이력 관리</h2>
+
+                <p class="description">
+                    사내 IT 자산의 장애 접수 및 처리 이력을 조회합니다.
+                </p>
+            </div>
+
+            <a
+                class="secondary-link"
+                href="{{ url_for('home') }}"
+            >
+                대시보드로 돌아가기
+            </a>
+        </div>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3>장애 목록</h3>
+
+                <a
+                    class="button-link"
+                    href="{{ url_for('create_repair') }}"
+                >
+                    장애 접수
+                </a>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>번호</th>
+                            <th>자산</th>
+                            <th>장애 제목</th>
+                            <th>장애 내용</th>
+                            <th>상태</th>
+                            <th>접수일</th>
+                            <th>완료일</th>
+                            <th>관리</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% if repairs %}
+                            {% for repair in repairs %}
+                            <tr>
+                                <td>{{ repair.id }}</td>
+
+                                <td>
+                                    <strong>
+                                        {{ repair.asset_code }}
+                                    </strong>
+
+                                    <small>
+                                        {{ repair.asset_type }}
+                                        ·
+                                        {{ repair.asset_name }}
+                                    </small>
+                                </td>
+
+                                <td>
+                                    {{ repair.issue_title }}
+                                </td>
+
+                                <td>
+                                    {{ repair.issue_detail or '-' }}
+                                </td>
+
+                                <td>
+                                    <span class="status-badge">
+                                        {{ repair.status }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if repair.requested_at %}
+                                        {{ repair.requested_at.strftime("%Y-%m-%d %H:%M") }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if repair.completed_at %}
+                                        {{ repair.completed_at.strftime("%Y-%m-%d %H:%M") }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <div class="repair-actions">
+                                        <a
+                                            class="edit-button"
+                                            href="{{ url_for('edit_repair', repair_id=repair.id) }}"
+                                        >
+                                            수정
+                                        </a>
+
+                                        {% if repair.status != "완료" %}
+                                            <form
+                                                method="post"
+                                                action="{{ url_for('complete_repair', repair_id=repair.id) }}"
+                                                onsubmit="return confirm('이 장애를 완료 처리하시겠습니까?');"
+                                            >
+                                                <button
+                                                    class="complete-button"
+                                                    type="submit"
+                                                >
+                                                    완료
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <span class="completed-text">
+                                                처리 완료
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="8" class="empty">
+                                    등록된 장애 이력이 없습니다.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

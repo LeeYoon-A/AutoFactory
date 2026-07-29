@@ -130,6 +130,255 @@ def home():
     )
 
 
+@app.route("/repairs")
+def repair_list():
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    r.id,
+                    r.asset_id,
+                    r.issue_title,
+                    r.issue_detail,
+                    r.status,
+                    r.requested_at,
+                    r.completed_at,
+                    a.asset_code,
+                    a.asset_name,
+                    a.asset_type
+                FROM repair_history AS r
+                INNER JOIN assets AS a
+                    ON r.asset_id = a.id
+                ORDER BY r.id DESC
+                """
+            )
+            repairs = cursor.fetchall()
+
+    finally:
+        connection.close()
+
+    return render_template(
+        "repair_list.html",
+        repairs=repairs,
+    )
+
+@app.route("/repairs/new", methods=["GET", "POST"])
+def create_repair():
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+            if request.method == "POST":
+                asset_id = request.form["asset_id"]
+                issue_title = request.form["issue_title"].strip()
+                issue_detail = request.form.get("issue_detail", "").strip()
+                status = request.form["status"]
+
+                cursor.execute(
+                    """
+                    INSERT INTO repair_history (
+                        asset_id,
+                        issue_title,
+                        issue_detail,
+                        status
+                    )
+                    VALUES (%s, %s, %s, %s)
+                    """,
+                    (
+                        asset_id,
+                        issue_title,
+                        issue_detail,
+                        status,
+                    ),
+                )
+
+                if status in ["접수", "진행중"]:
+                    cursor.execute(
+                        """
+                        UPDATE assets
+                        SET status = '수리중'
+                        WHERE id = %s
+                        """,
+                        (asset_id,),
+                    )
+
+                connection.commit()
+                return redirect(url_for("repair_list"))
+
+            cursor.execute(
+                """
+                SELECT
+                    id,
+                    asset_code,
+                    asset_type,
+                    asset_name,
+                    status
+                FROM assets
+                ORDER BY asset_code
+                """
+            )
+            assets = cursor.fetchall()
+
+    finally:
+        connection.close()
+
+    return render_template(
+        "repair_form.html",
+        assets=assets,
+    )
+
+@app.route("/repairs/<int:repair_id>/complete", methods=["POST"])
+def complete_repair(repair_id):
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT asset_id
+                FROM repair_history
+                WHERE id = %s
+                """,
+                (repair_id,),
+            )
+            repair = cursor.fetchone()
+
+            if repair is None:
+                return "존재하지 않는 장애 이력입니다.", 404
+
+            cursor.execute(
+                """
+                UPDATE repair_history
+                SET
+                    status = '완료',
+                    completed_at = NOW()
+                WHERE id = %s
+                """,
+                (repair_id,),
+            )
+
+            cursor.execute(
+                """
+                UPDATE assets
+                SET status = '사용중'
+                WHERE id = %s
+                """,
+                (repair["asset_id"],),
+            )
+
+        connection.commit()
+
+    finally:
+        connection.close()
+
+    return redirect(url_for("repair_list"))
+
+@app.route("/repairs/<int:repair_id>/edit", methods=["GET", "POST"])
+def edit_repair(repair_id):
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    r.id,
+                    r.asset_id,
+                    r.issue_title,
+                    r.issue_detail,
+                    r.status,
+                    r.requested_at,
+                    r.completed_at,
+                    a.asset_code,
+                    a.asset_type,
+                    a.asset_name
+                FROM repair_history r
+                JOIN assets a
+                    ON r.asset_id = a.id
+                WHERE r.id = %s
+                """,
+                (repair_id,),
+            )
+            repair = cursor.fetchone()
+
+            if repair is None:
+                return "존재하지 않는 장애 이력입니다.", 404
+
+            if request.method == "POST":
+                issue_title = request.form["issue_title"].strip()
+                issue_detail = request.form.get("issue_detail", "").strip()
+                status = request.form["status"]
+
+                if status == "완료":
+                    cursor.execute(
+                        """
+                        UPDATE repair_history
+                        SET
+                            issue_title = %s,
+                            issue_detail = %s,
+                            status = %s,
+                            completed_at = COALESCE(completed_at, NOW())
+                        WHERE id = %s
+                        """,
+                        (
+                            issue_title,
+                            issue_detail,
+                            status,
+                            repair_id,
+                        ),
+                    )
+
+                    cursor.execute(
+                        """
+                        UPDATE assets
+                        SET status = '사용중'
+                        WHERE id = %s
+                        """,
+                        (repair["asset_id"],),
+                    )
+
+                else:
+                    cursor.execute(
+                        """
+                        UPDATE repair_history
+                        SET
+                            issue_title = %s,
+                            issue_detail = %s,
+                            status = %s,
+                            completed_at = NULL
+                        WHERE id = %s
+                        """,
+                        (
+                            issue_title,
+                            issue_detail,
+                            status,
+                            repair_id,
+                        ),
+                    )
+
+                    cursor.execute(
+                        """
+                        UPDATE assets
+                        SET status = '수리중'
+                        WHERE id = %s
+                        """,
+                        (repair["asset_id"],),
+                    )
+
+                connection.commit()
+                return redirect(url_for("repair_list"))
+
+    finally:
+        connection.close()
+
+    return render_template(
+        "repair_edit.html",
+        repair=repair,
+    )
+
 @app.route("/assets/new", methods=["GET", "POST"])
 def create_asset():
     connection = get_db_connection()
